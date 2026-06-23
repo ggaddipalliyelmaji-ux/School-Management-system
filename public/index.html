@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Management Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Multi-view display configurations */
+        .dashboard-view { display: none; }
+        .dashboard-view.active-view { display: block; }
+        
+        /* Stats Cards Styling for Main Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary-color);
+        }
+        .stat-card h4 { color: #64748b; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.85rem; }
+        .stat-card p { font-size: 2rem; font-weight: bold; color: #1e293b; }
+        
+        /* Button configurations */
+        .edit-btn { background-color: #f59e0b; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; margin-right: 0.5rem; }
+        .btn-container { display: flex; gap: 0.5rem; }
+        .cancel-btn { background-color: #64748b; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <h2>EduManage</h2>
+            <ul>
+                <li class="menu-item active" data-target="dashboardView"><a href="#">Dashboard</a></li>
+                <li class="menu-item" data-target="studentsView"><a href="#">Students</a></li>
+                <li class="menu-item" data-target="teachersView"><a href="#">Teachers</a></li>
+                <li class="menu-item" data-target="classesView"><a href="#">Classes</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            
+            <div id="dashboardView" class="dashboard-view active-view">
+                <header><h1>Dashboard Overview</h1></header>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>Total Students</h4>
+                        <p id="countStudents">0</p>
+                    </div>
+                    <div class="stat-card" style="border-left-color: #10b981;">
+                        <h4>Total Teachers</h4>
+                        <p id="countTeachers">0</p>
+                    </div>
+                    <div class="stat-card" style="border-left-color: #8b5cf6;">
+                        <h4>Total Classes</h4>
+                        <p id="countClasses">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="studentsView" class="dashboard-view">
+                <header><h1>Student Management</h1></header>
+                <section class="form-section">
+                    <h3 id="studentFormTitle">Add New Student</h3>
+                    <form id="studentForm">
+                        <input type="hidden" id="studentId">
+                        <input type="text" id="studentName" placeholder="Full Name" required>
+                        <input type="email" id="studentEmail" placeholder="Email Address" required>
+                        <input type="text" id="studentGrade" placeholder="Class/Grade" required>
+                        <div class="btn-container">
+                            <button type="submit" id="studentSubmitBtn">Register Student</button>
+                            <button type="button" id="studentCancelBtn" class="cancel-btn" style="display: none;" onclick="resetStudentForm()">Cancel</button>
+                        </div>
+                    </form>
+                </section>
+                <section class="table-section">
+                    <h3>Registered Students</h3>
+                    <table id="studentTable">
+                        <thead>
+                            <tr><th>Name</th><th>Email</th><th>Grade</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </section>
+            </div>
+
+            <div id="teachersView" class="dashboard-view">
+                <header><h1>Teacher Management</h1></header>
+                <section class="form-section">
+                    <h3 id="teacherFormTitle">Add New Teacher</h3>
+                    <form id="teacherForm">
+                        <input type="hidden" id="teacherId">
+                        <input type="text" id="teacherName" placeholder="Teacher Name" required>
+                        <input type="email" id="teacherEmail" placeholder="Email Address" required>
+                        <input type="text" id="teacherSubject" placeholder="Subject Specialization" required>
+                        <div class="btn-container">
+                            <button type="submit" id="teacherSubmitBtn">Register Teacher</button>
+                            <button type="button" id="teacherCancelBtn" class="cancel-btn" style="display: none;" onclick="resetTeacherForm()">Cancel</button>
+                        </div>
+                    </form>
+                </section>
+                <section class="table-section">
+                    <h3>Assigned Faculty</h3>
+                    <table id="teacherTable">
+                        <thead>
+                            <tr><th>Name</th><th>Email</th><th>Subject</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </section>
+            </div>
+
+            <div id="classesView" class="dashboard-view">
+                <header><h1>Class Management</h1></header>
+                <section class="form-section">
+                    <h3 id="classFormTitle">Create New Class</h3>
+                    <form id="classForm">
+                        <input type="hidden" id="classId">
+                        <input type="text" id="classNameInput" placeholder="Class Name (e.g. Grade 10-A)" required>
+                        <input type="text" id="classRoom" placeholder="Room Number / Location" required>
+                        <div class="btn-container">
+                            <button type="submit" id="classSubmitBtn">Save Class</button>
+                            <button type="button" id="classCancelBtn" class="cancel-btn" style="display: none;" onclick="resetClassForm()">Cancel</button>
+                        </div>
+                    </form>
+                </section>
+                <section class="table-section">
+                    <h3>Active Classroom Schedules</h3>
+                    <table id="classTable">
+                        <thead>
+                            <tr><th>Class Room/Name</th><th>Location</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </section>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- MULTI-VIEW NAVIGATION MANAGEMENT ---
+        const menuItems = document.querySelectorAll('.menu-item');
+        const views = document.querySelectorAll('.dashboard-view');
+
+        menuItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                menuItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+
+                views.forEach(v => v.classList.remove('active-view'));
+                const targetViewId = item.getAttribute('data-target');
+                document.getElementById(targetViewId).classList.add('active-view');
+                
+                // Refresh data states whenever switching tabs
+                refreshAllData();
+            });
+        });
+
+        function refreshAllData() {
+            fetchStudents();
+            fetchTeachers();
+            fetchClasses();
+        }
+
+        // --- 1. STUDENTS MANAGEMENT OPERATIONS ---
+        async function fetchStudents() {
+            const res = await fetch('/api/students');
+            const data = await res.json();
+            document.getElementById('countStudents').innerText = data.length;
+            const tbody = document.querySelector('#studentTable tbody');
+            tbody.innerHTML = '';
+            data.forEach(s => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${s.name}</td><td>${s.email}</td><td>${s.grade}</td>
+                    <td>
+                        <button class="edit-btn" onclick="editStudent('${s._id}','${s.name}','${s.email}','${s.grade}')">Edit</button>
+                        <button class="delete-btn" onclick="deleteStudent('${s._id}')">Delete</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('studentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('studentId').value;
+            const payload = {
+                name: document.getElementById('studentName').value,
+                email: document.getElementById('studentEmail').value,
+                grade: document.getElementById('studentGrade').value
+            };
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `/api/students/${id}` : '/api/students';
+            
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) { resetStudentForm(); fetchStudents(); } else { const err = await res.json(); alert(err.message); }
+        });
+
+        function editStudent(id, name, email, grade) {
+            document.getElementById('studentId').value = id;
+            document.getElementById('studentName').value = name;
+            document.getElementById('studentEmail').value = email;
+            document.getElementById('studentGrade').value = grade;
+            document.getElementById('studentFormTitle').innerText = "Edit Student Details";
+            document.getElementById('studentSubmitBtn').innerText = "Update Student";
+            document.getElementById('studentCancelBtn').style.display = "inline-block";
+        }
+
+        function resetStudentForm() {
+            document.getElementById('studentForm').reset();
+            document.getElementById('studentId').value = '';
+            document.getElementById('studentFormTitle').innerText = "Add New Student";
+            document.getElementById('studentSubmitBtn').innerText = "Register Student";
+            document.getElementById('studentCancelBtn').style.display = "none";
+        }
+
+        async function deleteStudent(id) {
+            if(confirm('Delete this student?')) { await fetch(`/api/students/${id}`, { method: 'DELETE' }); fetchStudents(); }
+        }
+
+        // --- 2. TEACHERS MANAGEMENT OPERATIONS ---
+        async function fetchTeachers() {
+            const res = await fetch('/api/teachers');
+            const data = await res.json();
+            document.getElementById('countTeachers').innerText = data.length;
+            const tbody = document.querySelector('#teacherTable tbody');
+            tbody.innerHTML = '';
+            data.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${t.name}</td><td>${t.email}</td><td>${t.subject}</td>
+                    <td>
+                        <button class="edit-btn" onclick="editTeacher('${t._id}','${t.name}','${t.email}','${t.subject}')">Edit</button>
+                        <button class="delete-btn" onclick="deleteTeacher('${t._id}')">Delete</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('teacherForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('teacherId').value;
+            const payload = {
+                name: document.getElementById('teacherName').value,
+                email: document.getElementById('teacherEmail').value,
+                subject: document.getElementById('teacherSubject').value
+            };
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `/api/teachers/${id}` : '/api/teachers';
+
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) { resetTeacherForm(); fetchTeachers(); } else { const err = await res.json(); alert(err.message); }
+        });
+
+        function editTeacher(id, name, email, subject) {
+            document.getElementById('teacherId').value = id;
+            document.getElementById('teacherName').value = name;
+            document.getElementById('teacherEmail').value = email;
+            document.getElementById('teacherSubject').value = subject;
+            document.getElementById('teacherFormTitle').innerText = "Edit Teacher Details";
+            document.getElementById('teacherSubmitBtn').innerText = "Update Teacher";
+            document.getElementById('teacherCancelBtn').style.display = "inline-block";
+        }
+
+        function resetTeacherForm() {
+            document.getElementById('teacherForm').reset();
+            document.getElementById('teacherId').value = '';
+            document.getElementById('teacherFormTitle').innerText = "Add New Teacher";
+            document.getElementById('teacherSubmitBtn').innerText = "Register Teacher";
+            document.getElementById('teacherCancelBtn').style.display = "none";
+        }
+
+        async function deleteTeacher(id) {
+            if(confirm('Delete this teacher?')) { await fetch(`/api/teachers/${id}`, { method: 'DELETE' }); fetchTeachers(); }
+        }
+
+        // --- 3. CLASSES MANAGEMENT OPERATIONS ---
+        async function fetchClasses() {
+            const res = await fetch('/api/classes');
+            const data = await res.json();
+            document.getElementById('countClasses').innerText = data.length;
+            const tbody = document.querySelector('#classTable tbody');
+            tbody.innerHTML = '';
+            data.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${c.className}</td><td>${c.room}</td>
+                    <td>
+                        <button class="edit-btn" onclick="editClass('${c._id}','${c.className}','${c.room}')">Edit</button>
+                        <button class="delete-btn" onclick="deleteClass('${c._id}')">Delete</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('classForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('classId').value;
+            const payload = {
+                className: document.getElementById('classNameInput').value,
+                room: document.getElementById('classRoom').value
+            };
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `/api/classes/${id}` : '/api/classes';
+
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) { resetClassForm(); fetchClasses(); } else { const err = await res.json(); alert(err.message); }
+        });
+
+        function editClass(id, className, room) {
+            document.getElementById('classId').value = id;
+            document.getElementById('classNameInput').value = className;
+            document.getElementById('classRoom').value = room;
+            document.getElementById('classFormTitle').innerText = "Edit Class Room Layout";
+            document.getElementById('classSubmitBtn').innerText = "Update Class";
+            document.getElementById('classCancelBtn').style.display = "inline-block";
+        }
+
+        function resetClassForm() {
+            document.getElementById('classForm').reset();
+            document.getElementById('classId').value = '';
+            document.getElementById('classFormTitle').innerText = "Create New Class";
+            document.getElementById('classSubmitBtn').innerText = "Save Class";
+            document.getElementById('classCancelBtn').style.display = "none";
+        }
+
+        async function deleteClass(id) {
+            if(confirm('Delete this class structure?')) { await fetch(`/api/classes/${id}`, { method: 'DELETE' }); fetchClasses(); }
+        }
+
+        // Initial Data Load
+        refreshAllData();
+    </script>
+</body>
+</html>
